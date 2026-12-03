@@ -3,3 +3,4 @@ logs
 
 # Python local env stuff
 .venv
+__pycache__
