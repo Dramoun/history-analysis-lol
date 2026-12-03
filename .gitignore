@@ -1,0 +1,5 @@
+# Custom log folder
+logs
+
+# Python local env stuff
+.venv
