@@ -3,3 +3,7 @@ from .riotApi import (
     UserIdData,
     MatchDto,
 )
+
+from .ui import (
+  AppFonts
+)

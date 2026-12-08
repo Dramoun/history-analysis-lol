@@ -13,12 +13,13 @@ from item_dive.models.riotApi import MatchDto
 class RiotApiClient(Client):
   __logger = getLogger(__name__)
   
-  def __init__(self):
+  def __init__(self) -> None:
+    #TODO: this token check doesnt really work currently, cuz if its present but just expired, we have no way to detect and get 401
+    # Solution: since we are creating our own tmp file, we can add datetime to it, check if we have some matching, remove old ones
     self.__tokenLocation = Path(tempfile.gettempdir()) / "py-i-d"
     self.__token = ""
        
     super().__init__(
-      base_url="https://",
       timeout=20.0,
       headers={
         "User-Agent": "ItemDive/1.0",
@@ -26,7 +27,7 @@ class RiotApiClient(Client):
       }
     )
 
-  def __tokenPresentCheck(self) -> bool:
+  def tokenPresentCheck(self) -> bool:
     if self.__token != "":
       self.__logger.info("Token present")
       return True
@@ -38,10 +39,11 @@ class RiotApiClient(Client):
       return False
 
     self.__token = tokenRead
+    self.headers["X-Riot-Token"] = tokenRead
+    
     self.__logger.info("Token file found with token")
-    
     return True
-    
+  
   def __tokenRead(self) -> str:
     try:
       with open(self.__tokenLocation, "r", encoding="utf-8") as file:
@@ -50,8 +52,9 @@ class RiotApiClient(Client):
       self.__logger.warning("Token file missing")
       return ""
 
-  def tokenAdd(self, token: str) -> None:
+  def tokenSet(self, token: str) -> None:
     self.__token = token
+    self.headers["X-Riot-Token"] = token
 
     with open(self.__tokenLocation, "w", encoding="utf-8") as file:
       file.write(token)
@@ -59,19 +62,31 @@ class RiotApiClient(Client):
     self.__logger.info("Token saved")
 
   def myRequest(self, method: str, path: str, params: dict | None = None) -> Response:
-    if not self.__tokenPresentCheck():
+    if not self.tokenPresentCheck():
       raise ValueError("Error: token is missing")
+    
+    url = f"https://{path}"
 
+    self.__logger.info(f"{method}: {url}")
     response = self.request(
       method=method,
-      url=path,
+      url=url,
       params=params
     )
     
     try:
+      self.__logger.info(f"{method}: {response.url} -> {response.status_code}")
+      self.__logger.info(response.json())
       response.raise_for_status()
-    except httpx.HTTPStatusError:
-      self.__logger.exception(f"HTTP error on path: {path}")
+    
+    except httpx.HTTPStatusError as e:
+      if e.response.status_code == 403:
+        self.__logger.warning("Forbidden: insufficient permissions")
+        self.tokenSet("")
+
+      else:
+        self.__logger.exception(f"HTTP error on path: {path}")
+
       raise
 
     return response

@@ -1,63 +1,9 @@
-from contextlib import ExitStack
-
-resources = ExitStack()
-
-http = resources.enter_context(httpx.Client())
-
-db = sqlite3.connect("items.db")
-resources.callback(db.close)
-
-# When finished:
-resources.close()
-
-
-
-
-import customtkinter as ctk
-import httpx
-import sqlite3
-
-from contextlib import ExitStack
-
-
-class App(ctk.CTk):
-    def __init__(self):
-        super().__init__()
-
-        self.geometry("600x500")
-        self.title("Item Dive")
-
-        # Resource management
-        self.resources = ExitStack()
-
-        self.http = self.resources.enter_context(
-            httpx.Client()
-        )
-
-        self.db = sqlite3.connect("items.db")
-        self.resources.callback(self.db.close)
-
-        # Window lifecycle
-        self.protocol("WM_DELETE_WINDOW", self.on_close)
-
-        # Widgets
-        self.button = ctk.CTkButton(
-            self,
-            text="Click me",
-            command=self.button_click
-        )
-        self.button.pack(pady=20)
-
-    def button_click(self):
-        print("Button clicked!")
-
-    def on_close(self):
-        try:
-            self.resources.close()
-        finally:
-            self.destroy()
-
-
-if __name__ == "__main__":
-    app = App()
-    app.mainloop()
+matching ids to name
+1. get game version
+https://ddragon.leagueoflegends.com/api/versions.json?utm_source=chatgpt.com
+2. cache data by version for champs
+https://ddragon.leagueoflegends.com/cdn/16.23.1/data/en_US/champion.json
+3. cache data by version for items
+https://ddragon.leagueoflegends.com/cdn/16.23.1/data/en_US/item.json
+4. cache data by version for runes
+https://ddragon.leagueoflegends.com/cdn/16.23.1/data/en_US/runesReforged.json
