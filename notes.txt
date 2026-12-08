@@ -1,0 +1,9 @@
+matching ids to name
+1. get game version
+https://ddragon.leagueoflegends.com/api/versions.json?utm_source=chatgpt.com
+2. cache data by version for champs
+https://ddragon.leagueoflegends.com/cdn/16.23.1/data/en_US/champion.json
+3. cache data by version for items
+https://ddragon.leagueoflegends.com/cdn/16.23.1/data/en_US/item.json
+4. cache data by version for runes
+https://ddragon.leagueoflegends.com/cdn/16.23.1/data/en_US/runesReforged.json

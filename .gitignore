@@ -1,6 +1,6 @@
-# Generated files
-node_modules/
-dist/
-src/rest-api/routes/
+# Custom log folder
+logs
 
-*.env
+# Python local env stuff
+.venv
+__pycache__
