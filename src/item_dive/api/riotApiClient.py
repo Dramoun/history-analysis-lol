@@ -16,9 +16,10 @@ class RiotApiClient(Client):
   def __init__(self) -> None:
     #TODO: this token check doesnt really work currently, cuz if its present but just expired, we have no way to detect and get 401
     # Solution: since we are creating our own tmp file, we can add datetime to it, check if we have some matching, remove old ones
+    self.__tokenTimeFormat = "%Y-%m-%d-%H-%M"
     self.__tokenLocation = Path(tempfile.gettempdir()) / "py-i-d"
     self.__token = ""
-       
+
     super().__init__(
       timeout=20.0,
       headers={
@@ -26,6 +27,14 @@ class RiotApiClient(Client):
         "X-Riot-Token": self.__token
       }
     )
+  
+  def __now(self) -> str:
+    return datetime.now().strftime(self.__tokenTimeFormat)
+
+  #1. readTemp file
+  #2. look for py-i-d files
+  #3. if one found, compare time
+  #4. if remove old and create new if stale data present
 
   def tokenPresentCheck(self) -> bool:
     if self.__token != "":
