@@ -135,7 +135,7 @@ class InfoDto(BaseModel):
   gameVersion: str
   mapId: int
   participants: list[ParticipantDto]
-  platformId: int
+  platformId: str
   teams: list[TeamDto]
   tournamentCode: str
 

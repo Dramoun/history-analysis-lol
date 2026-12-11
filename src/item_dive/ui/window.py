@@ -72,7 +72,7 @@ class App(ctk.CTk):
     self.titleText.grid(row=2, column=0, padx=50, pady=30)
     self.usernameInput.grid(row=3, column=0)
     self.button.grid(row=4, column=0, padx=20, pady=10)
-    self.tokenButton.grid(row=4, column=1)
+    #self.tokenButton.grid(row=4, column=1)
     self.textbox.grid(row=5, column=0)
   
   def __openTokenAddWindow(self) -> None:
@@ -87,7 +87,7 @@ class App(ctk.CTk):
 
     def submit():
       text = entry.get()
-      self.apiClient.tokenSet(text)
+      self.apiClient.setToken(text)
 
       if text.strip():
         self.tokenPresent.set(True)
@@ -127,7 +127,8 @@ class App(ctk.CTk):
       for id in userGameIds:
         userGames.append(self.apiClient.getMatchInfo(id))
       
-      self.textbox.insert("0.0", f"{str(userGames)}")
+      self.__logger.info(f"Games: {userGames}")
+      self.textbox.insert("0.0", f"{str(userGames[0])}")
 
     except HTTPStatusError as e:
       if e.response.status_code == 403:
@@ -136,10 +137,8 @@ class App(ctk.CTk):
       
       else:
         raise
-    except ValueError:
-      self.messageText.configure(text="Value error")
-      self.tokenPresent.set(False)
 
-    except Exception:
+    except Exception as e:
+      self.__logger.exception(e)
       raise
 
